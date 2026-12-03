@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rat Lab Days">
+<meta name="theme-color" content="#0f1115">
+<title>Rat Lab Days</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#0f1115;--card:#181b22;--card2:#232833;--text:#f2f4f8;--muted:#8a93a6;--line:#2a2f3a;--accent:#4ade80;--danger:#f87171}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+body{padding:env(safe-area-inset-top) 16px calc(110px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 0 14px}
+h1{font-size:26px;margin:0;letter-spacing:-.5px}
+.icon-btn{background:var(--card);border:1px solid var(--line);color:var(--text);width:44px;height:44px;border-radius:12px;font-size:20px;display:grid;place-items:center;cursor:pointer}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:14px;padding:4px;gap:4px;margin-bottom:16px}
+.tabs button{border:0;background:transparent;color:var(--muted);padding:12px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer}
+.tabs button.on{background:var(--card2);color:var(--text)}
+.list{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border-radius:18px;padding:16px;border-left:5px solid var(--c,var(--accent))}
+.card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.card .name{font-size:17px;font-weight:650;word-break:break-word}
+.card .date{color:var(--muted);font-size:13px;margin-top:3px}
+.card .edit{background:var(--card2);border:0;color:var(--muted);font-size:14px;font-weight:600;padding:7px 11px;border-radius:9px;cursor:pointer;flex-shrink:0}
+.big{display:flex;align-items:baseline;gap:8px;margin-top:10px;flex-wrap:wrap}
+.big .n{font-size:50px;font-weight:750;letter-spacing:-1.5px;color:var(--c,var(--accent));font-variant-numeric:tabular-nums;line-height:1}
+.big .u{font-size:16px;color:var(--muted);font-weight:600}
+.live{font-size:14px;color:var(--muted);margin-top:8px;font-variant-numeric:tabular-nums}
+.actions{display:flex;gap:8px;margin-top:12px}
+.btn{border:0;border-radius:12px;padding:13px 14px;font-size:15px;font-weight:650;cursor:pointer;background:var(--card2);color:var(--text);font-family:inherit}
+.btn.primary{background:var(--accent);color:#06240f}
+.btn.stop{background:#3a1f22;color:#fca5a5}
+.btn.danger{background:transparent;color:var(--danger);border:1px solid #4a2a2a}
+.btn.full{width:100%}
+.badge{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;padding:3px 8px;border-radius:999px;background:var(--card2);color:var(--muted);margin-left:8px;vertical-align:middle}
+.section{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin:10px 4px 0}
+.empty{text-align:center;color:var(--muted);padding:56px 20px;line-height:1.5}
+.fab{position:fixed;right:max(20px, calc(50% - 300px));bottom:calc(24px + env(safe-area-inset-bottom));width:64px;height:64px;border-radius:50%;border:0;background:var(--accent);color:#06240f;font-size:36px;line-height:1;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.sheet-bg.open{display:flex}
+.sheet{background:var(--card);width:100%;max-width:640px;border-radius:22px 22px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.sheet h2{margin:0 0 6px;font-size:20px}
+label{display:block;font-size:13px;color:var(--muted);margin:16px 0 6px;font-weight:600}
+input[type=text],input[type=date],input[type=time],input[type=password]{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:13px;font-size:16px;font-family:inherit;-webkit-appearance:none;appearance:none;min-height:50px;color-scheme:dark}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button{border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:12px;padding:13px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+.seg button.on{border-color:var(--accent);color:var(--text)}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.sw{width:38px;height:38px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
+.sw.on{border-color:var(--text)}
+.row{display:flex;gap:8px;margin-top:20px}
+.row .btn{flex:1}
+.hint{font-size:13px;color:var(--muted);line-height:1.45;margin-top:6px}
+.status{font-size:13px;margin-top:10px;color:var(--muted);min-height:18px}
+.version{text-align:center;color:var(--muted);font-size:13px;margin-top:22px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Rat Lab Days</h1>
+  <button class="icon-btn" id="openSettings" aria-label="Settings">⚙︎</button>
+</header>
+
+<div class="tabs">
+  <button data-tab="countdown">Countdowns</button>
+  <button data-tab="counter">Day Counters</button>
+</div>
+
+<div class="list" id="list"></div>
+
+<button class="fab" id="add" aria-label="Add">+</button>
+
+<!-- Add / edit sheet -->
+<div class="sheet-bg" id="editBg">
+  <div class="sheet">
+    <h2 id="editTitle">New</h2>
+    <div id="typeWrap">
+      <label>Type</label>
+      <div class="seg" id="typeSeg">
+        <button data-t="countdown">Countdown</button>
+        <button data-t="counter">Day counter</button>
+      </div>
+    </div>
+
+    <label for="fName">Name</label>
+    <input type="text" id="fName" maxlength="60" placeholder="Name it">
+
+    <div id="cdFields">
+      <label for="fDate">Date</label>
+      <input type="date" id="fDate">
+      <label for="fTime">Time (optional)</label>
+      <input type="time" id="fTime">
+    </div>
+
+    <div id="ctFields">
+      <label for="fStart">Start counting from</label>
+      <input type="date" id="fStart">
+      <div class="hint">It keeps counting days until you tap Stop on the card.</div>
+      <div id="stopWrap">
+        <label for="fStop">Stopped on</label>
+        <input type="date" id="fStop">
+      </div>
+    </div>
+
+    <label>Color</label>
+    <div class="swatches" id="sw"></div>
+
+    <div class="row">
+      <button class="btn" id="cancel">Cancel</button>
+      <button class="btn primary" id="save">Save</button>
+    </div>
+    <button class="btn danger full" id="del" style="margin-top:10px">Delete</button>
+  </div>
+</div>
+
+<!-- Settings sheet -->
+<div class="sheet-bg" id="setBg">
+  <div class="sheet">
+    <h2>Settings</h2>
+
+    <label for="sToken">Cloud save key (Rat-lab-saves)</label>
+    <input type="password" id="sToken" placeholder="GitHub token" autocomplete="off">
+    <div class="hint">Same private key as your other Rat Lab sites. Leave blank to save only on this device.</div>
+    <label for="sRepo">Save repo</label>
+    <input type="text" id="sRepo">
+    <label for="sPath">Save file</label>
+    <input type="text" id="sPath">
+    <div class="row">
+      <button class="btn" id="sSync">Sync now</button>
+      <button class="btn primary" id="sSave">Save key</button>
+    </div>
+    <div class="status" id="sStatus"></div>
+
+    <label>Backup</label>
+    <div class="row" style="margin-top:0">
+      <button class="btn" id="exp">Export</button>
+      <button class="btn" id="imp">Import</button>
+    </div>
+    <input type="file" id="impFile" accept="application/json,.json" hidden>
+
+    <button class="btn full" id="sClose" style="margin-top:20px">Done</button>
+    <div class="version" id="ver"></div>
+  </div>
+</div>
+
+<script>
+const VERSION = '1.1';
+const KEY = 'ratlabdays.data', CFG = 'ratlabdays.cfg';
+const COLORS = ['#4ade80','#60a5fa','#f472b6','#facc15','#fb923c','#a78bfa','#f87171','#2dd4bf'];
+const $ = s => document.querySelector(s);
+
+/* ---------- storage ---------- */
+function load(){
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.items)) return d; } catch(e){}
+  return { items: [], updated: 0 };
+}
+function loadCfg(){
+  const def = { token:'', repo:'hulibarri/Rat-lab-saves', path:'rat-lab-days.json' };
+  try { return Object.assign(def, JSON.parse(localStorage.getItem(CFG) || '{}')); } catch(e){ return def; }
+}
+let state = load(), cfg = loadCfg();
+let tab = (()=>{ try { return localStorage.getItem('ratlabdays.tab') || 'countdown'; } catch(e){ return 'countdown'; } })();
+
+function persist(){
+  state.updated = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){}
+  queuePush();
+}
+
+/* ---------- dates ---------- */
+const pad = n => String(n).padStart(2,'0');
+const todayStr = () => { const d = new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); };
+const parseDay = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const dayDiff = (a,b) => Math.round((parseDay(b) - parseDay(a)) / 864e5);
+const fmtDate = s => parseDay(s).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+const fmtTime = t => { const [h,m] = t.split(':').map(Number); const d = new Date(); d.setHours(h,m,0,0); return d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}); };
+const plural = (n,w) => n + ' ' + w + (n === 1 ? '' : 's');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+
+function weeksLine(n){
+  if (n < 7) return '';
+  const w = Math.floor(n/7), d = n % 7;
+  return plural(w,'week') + (d ? ', ' + plural(d,'day') : '');
+}
+
+function countdownView(it){
+  const target = parseDay(it.date);
+  if (it.time) { const [h,m] = it.time.split(':').map(Number); target.setHours(h,m,0,0); }
+  const ms = target - Date.now();
+  const days = dayDiff(todayStr(), it.date);
+  const dateLine = fmtDate(it.date) + (it.time ? ' · ' + fmtTime(it.time) : '');
+  let n, u, live;
+  if (days > 0) {
+    n = days; u = days === 1 ? 'day to go' : 'days to go';
+    const s = Math.max(0, Math.floor(ms/1000));
+    live = Math.floor(s/86400)+'d '+Math.floor(s%86400/3600)+'h '+pad(Math.floor(s%3600/60))+'m '+pad(s%60)+'s left';
+    const w = weeksLine(days); if (w) live = w + ' · ' + live;
+  } else if (days === 0) {
+    n = 'Today'; u = '';
+    if (it.time && ms > 0) { const s = Math.floor(ms/1000); live = 'In '+Math.floor(s/3600)+'h '+pad(Math.floor(s%3600/60))+'m '+pad(s%60)+'s'; }
+    else live = '🎉 It\'s here';
+  } else {
+    n = -days; u = days === -1 ? 'day ago' : 'days ago'; live = 'Passed';
+  }
+  return { dateLine, n, u, live };
+}
+
+function counterView(it){
+  const end = it.stoppedAt || todayStr();
+  const n = dayDiff(it.start, end);
+  if (!it.stoppedAt && n < 0) {
+    return { dateLine:'Starts ' + fmtDate(it.start), n:-n, u: n === -1 ? 'day until start' : 'days until start', live:'' };
+  }
+  const w = weeksLine(n);
+  const dateLine = it.stoppedAt ? fmtDate(it.start) + ' → ' + fmtDate(it.stoppedAt) : 'Since ' + fmtDate(it.start);
+  return { dateLine, n, u: n === 1 ? 'day' : 'days', live: [w, it.stoppedAt ? 'Final count' : 'Counting…'].filter(Boolean).join(' · ') };
+}
+
+/* ---------- render ---------- */
+function sortItems(items){
+  const t = todayStr();
+  if (tab === 'countdown') {
+    const up = items.filter(i => i.date >= t).sort((a,b) => (a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+    const past = items.filter(i => i.date < t).sort((a,b) => b.date.localeCompare(a.date));
+    return [up, past];
+  }
+  const run = items.filter(i => !i.stoppedAt).sort((a,b) => a.start.localeCompare(b.start));
+  const stop = items.filter(i => i.stoppedAt).sort((a,b) => b.stoppedAt.localeCompare(a.stoppedAt));
+  return [run, stop];
+}
+
+function cardHTML(it){
+  const isCounter = it.type === 'counter';
+  const badge = isCounter && it.stoppedAt ? '<span class="badge">Stopped</span>' : '';
+  const actions = isCounter
+    ? `<div class="actions">${it.stoppedAt
+        ? '<button class="btn" data-act="resume">Resume</button>'
+        : '<button class="btn stop" data-act="stop">Stop</button>'}</div>` : '';
+  return `<div class="card" data-id="${it.id}" style="--c:${it.color}">
+    <div class="top"><div><div class="name">${esc(it.name)}${badge}</div><div class="date"></div></div>
+    <button class="edit" data-act="edit">Edit</button></div>
+    <div class="big"><span class="n"></span><span class="u"></span></div>
+    <div class="live"></div>${actions}</div>`;
+}
+
+function render(){
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  const items = state.items.filter(i => i.type === tab);
+  const list = $('#list');
+  if (!items.length) {
+    list.innerHTML = tab === 'countdown'
+      ? '<div class="empty">No countdowns yet.<br>Tap <b>+</b> to count down to a date.</div>'
+      : '<div class="empty">No day counters yet.<br>Tap <b>+</b> to start counting days.<br>Tap <b>Stop</b> on it whenever you\'re done.</div>';
+    return;
+  }
+  const [a, b] = sortItems(items);
+  const labelB = tab === 'countdown' ? 'Passed' : 'Stopped';
+  list.innerHTML = a.map(cardHTML).join('') + (b.length ? `<div class="section">${labelB}</div>` + b.map(cardHTML).join('') : '');
+  tick();
+}
+
+function tick(){
+  document.querySelectorAll('.card').forEach(el => {
+    const it = state.items.find(i => i.id === el.dataset.id); if (!it) return;
+    const v = it.type === 'countdown' ? countdownView(it) : counterView(it);
+    el.querySelector('.date').textContent = v.dateLine;
+    el.querySelector('.n').textContent = v.n;
+    el.querySelector('.u').textContent = v.u;
+    el.querySelector('.live').textContent = v.live;
+  });
+}
+setInterval(tick, 1000);
+let lastDay = todayStr();
+setInterval(() => { if (todayStr() !== lastDay) { lastDay = todayStr(); render(); } }, 30000);
+
+/* ---------- list actions ---------- */
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  tab = b.dataset.tab; try { localStorage.setItem('ratlabdays.tab', tab); } catch(e){}
+  render();
+});
+$('#list').addEventListener('click', e => {
+  const btn = e.target.closest('[data-act]'); if (!btn) return;
+  const it = state.items.find(i => i.id === btn.closest('.card').dataset.id); if (!it) return;
+  const act = btn.dataset.act;
+  if (act === 'edit') openEdit(it);
+  if (act === 'stop') {
+    const n = counterView(it).n;
+    if (confirm(`Stop "${it.name}" at ${plural(n,'day')}?`)) { it.stoppedAt = todayStr(); persist(); render(); }
+  }
+  if (act === 'resume') { it.stoppedAt = null; persist(); render(); }
+});
+
+/* ---------- add / edit sheet ---------- */
+let editing = null, form = {};
+COLORS.forEach(c => {
+  const b = document.createElement('button'); b.className = 'sw'; b.style.background = c; b.dataset.c = c;
+  b.onclick = () => { form.color = c; paintSwatches(); };
+  $('#sw').appendChild(b);
+});
+function paintSwatches(){ document.querySelectorAll('.sw').forEach(s => s.classList.toggle('on', s.dataset.c === form.color)); }
+function setType(t){
+  form.type = t;
+  document.querySelectorAll('#typeSeg button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  $('#cdFields').style.display = t === 'countdown' ? '' : 'none';
+  $('#ctFields').style.display = t === 'counter' ? '' : 'none';
+  $('#stopWrap').style.display = editing && editing.stoppedAt ? '' : 'none';
+  $('#fName').placeholder = t === 'countdown' ? 'e.g. Christmas, Golf trip' : 'e.g. No soda, Sober, Streak';
+}
+document.querySelectorAll('#typeSeg button').forEach(b => b.onclick = () => setType(b.dataset.t));
+
+function openEdit(it){
+  editing = it || null;
+  $('#editTitle').textContent = it ? 'Edit' : 'New';
+  $('#typeWrap').style.display = it ? 'none' : '';
+  $('#del').style.display = it ? '' : 'none';
+  $('#fName').value = it ? it.name : '';
+  $('#fDate').value = it && it.date ? it.date : '';
+  $('#fTime').value = it && it.time ? it.time : '';
+  $('#fStart').value = it && it.start ? it.start : todayStr();
+  $('#fStop').value = it && it.stoppedAt ? it.stoppedAt : '';
+  form.color = it ? it.color : COLORS[state.items.length % COLORS.length];
+  paintSwatches();
+  setType(it ? it.type : tab);
+  $('#editBg').classList.add('open');
+  if (!it) setTimeout(() => $('#fName').focus(), 50);
+}
+function closeEdit(){ $('#editBg').classList.remove('open'); editing = null; }
+
+$('#add').onclick = () => openEdit(null);
+$('#cancel').onclick = closeEdit;
+$('#editBg').onclick = e => { if (e.target.id === 'editBg') closeEdit(); };
+$('#save').onclick = () => {
+  const name = $('#fName').value.trim();
+  if (!name) { $('#fName').focus(); return; }
+  if (form.type === 'countdown' && !$('#fDate').value) { $('#fDate').focus(); return; }
+  if (form.type === 'counter' && !$('#fStart').value) { $('#fStart').focus(); return; }
+  const it = editing || { id: uid(), created: Date.now() };
+  Object.assign(it, { type: form.type, name, color: form.color });
+  if (form.type === 'countdown') { it.date = $('#fDate').value; it.time = $('#fTime').value || ''; }
+  else {
+    it.start = $('#fStart').value;
+    if (it.stoppedAt) it.stoppedAt = $('#fStop').value || it.stoppedAt;
+    if (!('stoppedAt' in it)) it.stoppedAt = null;
+  }
+  if (!editing) state.items.push(it);
+  tab = it.type;
+  persist(); closeEdit(); render();
+};
+$('#del').onclick = () => {
+  if (!editing) return;
+  if (confirm(`Delete "${editing.name}"?`)) {
+    state.items = state.items.filter(i => i.id !== editing.id);
+    persist(); closeEdit(); render();
+  }
+};
+
+/* ---------- cloud save (GitHub: Rat-lab-saves) ---------- */
+let sha = null, pushTimer = null;
+const setStatus = t => { $('#sStatus').textContent = t; };
+const b64enc = s => btoa(unescape(encodeURIComponent(s)));
+const b64dec = s => decodeURIComponent(escape(atob(s.replace(/\s/g,''))));
+const apiUrl = () => `https://api.github.com/repos/${cfg.repo.trim()}/contents/${cfg.path.trim().split('/').map(encodeURIComponent).join('/')}`;
+const hdr = () => ({ Authorization: 'Bearer ' + cfg.token.trim(), Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' });
+
+async function ghGet(){
+  const r = await fetch(apiUrl(), { headers: hdr(), cache: 'no-store' });
+  if (r.status === 404) { sha = null; return null; }
+  if (!r.ok) throw new Error('GitHub ' + r.status);
+  const j = await r.json(); sha = j.sha;
+  return JSON.parse(b64dec(j.content));
+}
+async function ghPut(){
+  await ghGet();
+  const body = { message: 'Rat Lab Days save', content: b64enc(JSON.stringify(state, null, 1)) };
+  if (sha) body.sha = sha;
+  const r = await fetch(apiUrl(), { method: 'PUT', headers: hdr(), body: JSON.stringify(body) });
+  if (!r.ok) throw new Error('GitHub ' + r.status);
+  sha = (await r.json()).content.sha;
+}
+async function syncPull(){
+  if (!cfg.token) { setStatus('Cloud save off — saving on this device only.'); return; }
+  setStatus('Syncing…');
+  try {
+    const remote = await ghGet();
+    if (remote && Array.isArray(remote.items) && (remote.updated || 0) > (state.updated || 0)) {
+      state = remote; try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){}
+      render(); setStatus('Loaded from cloud ✓');
+    } else if (!remote || (remote.updated || 0) < (state.updated || 0)) {
+      await ghPut(); setStatus('Saved to cloud ✓');
+    } else setStatus('Up to date ✓');
+  } catch(e) { setStatus('Cloud error: ' + e.message + ' (check key / repo)'); }
+}
+function queuePush(){
+  if (!cfg.token) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(async () => {
+    try { setStatus('Saving…'); await ghPut(); setStatus('Saved to cloud ✓'); }
+    catch(e) { setStatus('Cloud error: ' + e.message); }
+  }, 1200);
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { render(); syncPull(); } });
+
+/* ---------- settings ---------- */
+function saveCfg(){ try { localStorage.setItem(CFG, JSON.stringify(cfg)); } catch(e){} }
+$('#openSettings').onclick = () => {
+  $('#sToken').value = cfg.token; $('#sRepo').value = cfg.repo; $('#sPath').value = cfg.path;
+  $('#setBg').classList.add('open');
+};
+$('#sClose').onclick = () => $('#setBg').classList.remove('open');
+$('#setBg').onclick = e => { if (e.target.id === 'setBg') $('#setBg').classList.remove('open'); };
+$('#sSave').onclick = () => {
+  cfg.token = $('#sToken').value.trim(); cfg.repo = $('#sRepo').value.trim() || 'hulibarri/Rat-lab-saves';
+  cfg.path = $('#sPath').value.trim() || 'rat-lab-days.json';
+  saveCfg(); syncPull();
+};
+$('#sSync').onclick = syncPull;
+$('#exp').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+  a.download = 'rat-lab-days-backup.json'; a.click();
+};
+$('#imp').onclick = () => $('#impFile').click();
+$('#impFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!Array.isArray(d.items)) throw 0;
+    if (confirm(`Replace everything with ${d.items.length} items from the backup?`)) { state = d; persist(); render(); setStatus('Backup imported ✓'); }
+  } catch(err) { alert('That file isn\'t a Rat Lab Days backup.'); }
+  e.target.value = '';
+};
+
+$('#ver').textContent = 'Version ' + VERSION;
+render();
+syncPull();
+</script>
+</body>
+</html>
