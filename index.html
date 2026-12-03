@@ -52,6 +52,12 @@ input[type=text],input[type=date],input[type=time],input[type=password]{width:10
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .seg button{border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:12px;padding:13px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
 .seg button.on{border-color:var(--accent);color:var(--text)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chips button{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:999px;padding:9px 15px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+.chips button.on{border-color:var(--accent);background:#173d24}
+.daysrow{display:flex;align-items:center;gap:10px}
+.daysrow span{color:var(--muted);font-weight:600}
+input[type=number]{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:13px;font-size:16px;font-family:inherit;-webkit-appearance:none;appearance:none;min-height:50px}
 .swatches{display:flex;gap:10px;flex-wrap:wrap}
 .sw{width:38px;height:38px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
 .sw.on{border-color:var(--text)}
@@ -94,7 +100,12 @@ input[type=text],input[type=date],input[type=time],input[type=password]{width:10
     <input type="text" id="fName" maxlength="60" placeholder="Name it">
 
     <div id="cdFields">
-      <label for="fDate">Date</label>
+      <label for="fDays">Count down from</label>
+      <div class="chips" id="dayChips">
+        <button data-d="7">7</button><button data-d="10">10</button><button data-d="30">30</button><button data-d="60">60</button><button data-d="90">90</button><button data-d="100">100</button>
+      </div>
+      <div class="daysrow"><input type="number" id="fDays" inputmode="numeric" min="1" max="9999" placeholder="Number of days"><span>days</span></div>
+      <label for="fDate">…or pick a date</label>
       <input type="date" id="fDate">
       <label for="fTime">Time (optional)</label>
       <input type="time" id="fTime">
@@ -152,7 +163,7 @@ input[type=text],input[type=date],input[type=time],input[type=password]{width:10
 </div>
 
 <script>
-const VERSION = '1.1';
+const VERSION = '1.2';
 const KEY = 'ratlabdays.data', CFG = 'ratlabdays.cfg';
 const COLORS = ['#4ade80','#60a5fa','#f472b6','#facc15','#fb923c','#a78bfa','#f87171','#2dd4bf'];
 const $ = s => document.querySelector(s);
@@ -313,9 +324,26 @@ function setType(t){
   $('#cdFields').style.display = t === 'countdown' ? '' : 'none';
   $('#ctFields').style.display = t === 'counter' ? '' : 'none';
   $('#stopWrap').style.display = editing && editing.stoppedAt ? '' : 'none';
-  $('#fName').placeholder = t === 'countdown' ? 'e.g. Christmas, Golf trip' : 'e.g. No soda, Sober, Streak';
+  $('#fName').placeholder = t === 'countdown' ? 'e.g. Christmas, 30-day challenge' : 'e.g. No soda, Sober, Streak';
 }
 document.querySelectorAll('#typeSeg button').forEach(b => b.onclick = () => setType(b.dataset.t));
+
+/* count down from N days  <->  date */
+const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); };
+function paintChips(){ const v = $('#fDays').value; document.querySelectorAll('#dayChips button').forEach(b => b.classList.toggle('on', b.dataset.d === v)); }
+function daysFromDate(){
+  const d = $('#fDate').value ? dayDiff(todayStr(), $('#fDate').value) : '';
+  $('#fDays').value = d !== '' && d > 0 ? d : ''; paintChips();
+}
+document.querySelectorAll('#dayChips button').forEach(b => b.onclick = () => {
+  $('#fDays').value = b.dataset.d; $('#fDate').value = addDays(+b.dataset.d); paintChips();
+});
+$('#fDays').addEventListener('input', () => {
+  const n = parseInt($('#fDays').value, 10);
+  if (n > 0) $('#fDate').value = addDays(n);
+  paintChips();
+});
+$('#fDate').addEventListener('change', daysFromDate);
 
 function openEdit(it){
   editing = it || null;
@@ -327,6 +355,7 @@ function openEdit(it){
   $('#fTime').value = it && it.time ? it.time : '';
   $('#fStart').value = it && it.start ? it.start : todayStr();
   $('#fStop').value = it && it.stoppedAt ? it.stoppedAt : '';
+  daysFromDate();
   form.color = it ? it.color : COLORS[state.items.length % COLORS.length];
   paintSwatches();
   setType(it ? it.type : tab);
