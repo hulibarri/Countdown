@@ -31,7 +31,7 @@ if (!Keychain.contains(KEY)) {
 // ---------- load data ----------
 async function loadData() {
   try {
-    const r = new Request(`https://api.github.com/repos/${REPO}/contents/${FILE}`);
+    const r = new Request(`https://saves.ratlabgolf.com/repos/${REPO}/contents/${FILE}`);
     r.headers = { Authorization: 'Bearer ' + Keychain.get(KEY), Accept: 'application/vnd.github.raw+json' };
     const d = await r.loadJSON();
     if (d && Array.isArray(d.items)) { fm.writeString(cachePath, JSON.stringify(d)); return d; }
